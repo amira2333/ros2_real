@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="rosmaster_x3">
+
+  <xacro:property name="M_PI" value="3.1415926535897931" />
+
+  <xacro:include filename="$(find mechanum_description)/urdf/mech/rosmaster_x3_base.urdf.xacro"/>
+  <xacro:include filename="$(find mechanum_description)/urdf/mech/mecanum_wheel.urdf.xacro"/>
+  <xacro:include filename="$(find mechanum_description)/urdf/sensors/lidar.urdf.xacro"/>
+
+  <!-- Base -->
+  <xacro:rosmaster_x3_base />
+
+  <!-- Mecanum Wheels -->
+  <xacro:mecanum_wheel side="front_left"  x_reflect="1"  y_reflect="1"/>
+  <xacro:mecanum_wheel side="front_right" x_reflect="1"  y_reflect="-1"/>
+  <xacro:mecanum_wheel side="back_left"   x_reflect="-1" y_reflect="1"/>
+  <xacro:mecanum_wheel side="back_right"  x_reflect="-1" y_reflect="-1"/>
+
+  <!-- LiDAR -->
+  <xacro:lidar_sensor
+    parent="base_link"
+    frame_id="laser_frame"
+    xyz_offset="0.08 0.0 0.15"
+    rpy_offset="0 0 0"
+    mesh_xyz_offset="0 0 0"
+    mesh_rpy_offset="${-M_PI/2} 0 0"
+    topic_name="scan"
+    visualize="false"/>
+
+  <!-- ros2_control -->
+  <xacro:include filename="$(find mechanum_description)/urdf/wpb_ros2control.xacro"/>
+
+  <!-- Joint State Publisher -->
+  <gazebo>
+    <plugin name="gazebo_ros_joint_state_publisher" filename="libgazebo_ros_joint_state_publisher.so">
+      <update_rate>50</update_rate>
+      <joint_name>front_left_wheel_joint</joint_name>
+      <joint_name>front_right_wheel_joint</joint_name>
+      <joint_name>back_left_wheel_joint</joint_name>
+      <joint_name>back_right_wheel_joint</joint_name>
+    </plugin>
+  </gazebo>
+
+</robot>
